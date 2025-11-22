@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fragrance Atelier — Luxury Perfumes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Black & Gold theme overrides */
+    :root{--gold:#c59b35;--bg:#0b0b0b;--muted:#bfbfbf}
+    body{background:linear-gradient(180deg,#060606 0%, #0b0b0b 100%);color:var(--muted)}
+    .glass{backdrop-filter:blur(6px);background:rgba(255,255,255,0.02);}
+    .product-card{transition:transform .25s ease, box-shadow .25s ease}
+    .product-card:hover{transform:translateY(-8px);box-shadow:0 18px 35px rgba(0,0,0,0.6)}
+    .brand-accent{color:var(--gold)}
+    .btn-gold{background:linear-gradient(90deg,var(--gold),#e6c76b);color:#0b0b0b}
+    .modal-backdrop{background:rgba(0,0,0,0.6)}
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 glass border-b border-gray-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="p-2 rounded-md border border-gray-800">
+          <h1 class="text-xl font-extrabold brand-accent">Fragrance Atelier</h1>
+        </div>
+        <nav class="hidden md:flex gap-4 text-sm">
+          <a href="#home" class="hover:underline">Home</a>
+          <a href="#shop" class="hover:underline">Shop</a>
+          <a href="#about" class="hover:underline">About</a>
+          <a href="#contact" class="hover:underline">Contact</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center bg-gray-900 rounded-md px-2 py-1 gap-2">
+          <input id="search" oninput="onSearch()" class="bg-transparent outline-none text-sm w-48" placeholder="Search perfumes...">
+          <select id="filter" onchange="applyFilters()" class="bg-transparent outline-none text-sm">
+            <option value="all">All Categories</option>
+            <option value="oud">Oud</option>
+            <option value="floral">Floral</option>
+            <option value="citrus">Citrus</option>
+            <option value="fresh">Fresh</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
+
+        <button id="wishlistBtn" onclick="openWishlist()" class="relative">
+          🤍
+          <span id="wish-count" class="absolute -top-2 -right-3 bg-red-600 text-white rounded-full px-2 text-xs">0</span>
+        </button>
+
+        <button onclick="toggleCart()" class="relative">
+          🛒
+          <span id="cart-count" class="absolute -top-2 -right-3 bg-red-600 text-white rounded-full px-2 text-xs">0</span>
+        </button>
+
+        <button onclick="openMenuMobile()" class="md:hidden ml-2">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="max-w-6xl mx-auto px-4 py-12 flex flex-col md:flex-row items-center gap-8">
+    <div class="md:w-6/12">
+      <h2 class="text-4xl md:text-5xl font-extrabold brand-accent">Discover Signature Scents — Crafted with Soul</h2>
+      <p class="mt-4 text-gray-300">Luxury from around the world. Hand-blended accords, elegant packaging, and lasting impressions.</p>
+
+      <div class="mt-6 flex gap-3">
+        <button onclick="scrollToShop()" class="btn-gold px-5 py-3 rounded-lg font-semibold">Shop Collection</button>
+        <button onclick="openAbout()" class="px-5 py-3 rounded-lg border border-gray-700">Learn More</button>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3 text-sm text-gray-400">
+        <div class="p-3 glass rounded-md">
+          <strong class="block text-white">Free samples</strong>
+          <span>On orders above ₹2000</span>
+        </div>
+        <div class="p-3 glass rounded-md">
+          <strong class="block text-white">Secure Checkout</strong>
+          <span>Multiple payment options</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:w-6/12">
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="perfume" class="rounded-3xl shadow-2xl w-full" />
+        <div class="absolute -bottom-6 left-6 glass p-4 rounded-xl border border-gray-800">
+          <p class="text-sm">Limited Edition</p>
+          <h3 class="font-bold">Royal Oud — ₹1800</h3>
+          <button onclick="addToCartById('p1')" class="mt-2 px-4 py-2 rounded-md btn-gold">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP / FILTERS -->
+  <section id="shop" class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold">Shop Our Collection</h2>
+      <div class="hidden md:flex gap-2">
+        <button onclick="setCategory('all')" class="px-3 py-2 rounded-md border">All</button>
+        <button onclick="setCategory('oud')" class="px-3 py-2 rounded-md border">Oud</button>
+        <button onclick="setCategory('floral')" class="px-3 py-2 rounded-md border">Floral</button>
+        <button onclick="setCategory('citrus')" class="px-3 py-2 rounded-md border">Citrus</button>
+        <button onclick="setCategory('premium')" class="px-3 py-2 rounded-md border">Premium</button>
+      </div>
+    </div>
+
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Product cards inserted by JS -->
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="bg-gray-900 glass p-6 rounded-xl">
+      <h3 class="text-2xl font-bold">Our Story</h3>
+      <p class="mt-3 text-gray-300">Since 2010, Fragrance Atelier blends rare oils with modern techniques to create memorable scents. Each bottle is handcrafted and quality-checked for longevity and projection.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass p-6 rounded-xl">
+        <h4 class="text-xl font-bold">Visit Us</h4>
+        <p class="mt-2 text-gray-300">Boutique: MG Road, Hyderabad</p>
+      </div>
+      <div class="glass p-6 rounded-xl">
+        <h4 class="text-xl font-bold">Say Hello</h4>
+        <form onsubmit="event.preventDefault(); alert('Order placed (demo)');">
+          <input required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Name">
+          <input required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Email">
+          <textarea required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Message"></textarea>
+          <button class="btn-gold px-4 py-2 rounded">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- CART SIDEBAR -->
+  <aside id="cartSidebar" class="fixed right-0 top-0 h-full w-96 transform translate-x-full transition-transform z-50">
+    <div class="h-full bg-gradient-to-b from-gray-900 to-black p-6 text-gray-200 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-xl font-bold">Your Cart</h3>
+        <button onclick="toggleCart()">✕</button>
+      </div>
+
+      <div id="cartItems" class="mt-6 space-y-3 overflow-auto max-h-[55vh]"></div>
+
+      <div class="mt-4 border-t border-gray-800 pt-4">
+        <div class="flex justify-between items-center">
+          <strong>Total</strong>
+          <span id="cartTotal">₹0</span>
+        </div>
+        <button onclick="openCheckout()" class="w-full mt-4 py-3 rounded btn-gold">Proceed to Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- WISHLIST SIDEBAR -->
+  <aside id="wishSidebar" class="fixed left-0 top-0 h-full w-80 transform -translate-x-full transition-transform z-40">
+    <div class="h-full bg-gradient-to-b from-gray-900 to-black p-6 text-gray-200 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-xl font-bold">Wishlist</h3>
+        <button onclick="closeWishlist()">✕</button>
+      </div>
+      <div id="wishItems" class="mt-6 space-y-3 overflow-auto max-h-[70vh]"></div>
+    </div>
+  </aside>
+
+  <!-- PRODUCT MODAL -->
+  <div id="productModal" class="fixed inset-0 hidden items-center justify-center z-60">
+    <div class="modal-backdrop absolute inset-0"></div>
+    <div class="relative max-w-3xl w-full glass p-6 rounded-xl z-70">
+      <button class="absolute right-4 top-4" onclick="closeProductModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="fixed inset-0 hidden items-center justify-center z-70">
+    <div class="modal-backdrop absolute inset-0"></div>
+    <div class="relative max-w-2xl w-full bg-gray-900 p-6 rounded-xl z-80">
+      <button class="absolute right-4 top-4" onclick="closeCheckout()">✕</button>
+      <h3 class="text-2xl font-bold">Checkout (Demo)</h3>
+      <form id="checkoutForm" class="mt-4" onsubmit="completeCheckout(event)">
+        <input id="cname" required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Full name">
+        <input id="cemail" type="email" required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Email">
+        <input id="caddress" required class="w-full mb-2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Address">
+        <div class="flex gap-2">
+          <input required class="w-1/2 p-2 bg-transparent border border-gray-800 rounded" placeholder="City">
+          <input required class="w-1/2 p-2 bg-transparent border border-gray-800 rounded" placeholder="Postal code">
+        </div>
+        <button class="w-full mt-4 py-3 rounded btn-gold">Place Order (Demo)</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // PRODUCTS DATA
+    const PRODUCTS = [
+      {id:'p1',name:'Royal Oud',price:1800,category:'oud',desc:'Intense oud with amber & musk',img:'https://images.unsplash.com/photo-1519669556875-2f8f9b4f1c4b?q=80&w=800&auto=format&fit=crop'},
+      {id:'p2',name:'Aqua Bloom',price:1200,category:'floral',desc:'Fresh white florals with watery notes',img:'https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=800&auto=format&fit=crop'},
+      {id:'p3',name:'Mystic Night',price:2000,category:'premium',desc:'Velvety leather, oud & patchouli',img:'https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=800&auto=format&fit=crop'},
+      {id:'p4',name:'Citrus Fresh',price:900,category:'citrus',desc:'Zesty bergamot and neroli',img:'https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=800&auto=format&fit=crop'},
+      {id:'p5',name:'Velvet Rose',price:1400,category:'floral',desc:'Deep rose with resinous base',img:'https://images.unsplash.com/photo-1520975919751-12c4a9b4f3b8?q=80&w=800&auto=format&fit=crop'},
+      {id:'p6',name:'Ocean Mist',price:1100,category:'fresh',desc:'Sea salt and driftwood',img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop'},
+      {id:'p7',name:'Amber Noir',price:2100,category:'premium',desc:'Amber, vanilla and sandalwood',img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=800&auto=format&fit=crop'},
+      {id:'p8',name:'Green Tea',price:850,category:'fresh',desc:'Light green tea and citrus',img:'https://images.unsplash.com/photo-1526178618433-61a07c7b1b5b?q=80&w=800&auto=format&fit=crop'}
+    ];
+
+    // CART & WISHLIST
+    let cart = JSON.parse(localStorage.getItem('cart_v1')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('wish_v1')) || [];
+
+    // INIT
+    document.addEventListener('DOMContentLoaded', ()=>{
+      renderProducts(PRODUCTS);
+      updateCartCount();
+      updateWishCount();
+    });
+
+    // RENDER PRODUCTS
+    function renderProducts(list){
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div');
+        card.className='product-card bg-gray-900 p-4 rounded-xl';
+        card.innerHTML = `
+          <img src="${p.img}" class="rounded-lg w-full h-44 object-cover mb-3" />
+          <div class="flex justify-between items-start">
+            <div>
+              <h4 class="font-bold text-white">${p.name}</h4>
+              <div class="text-sm text-gray-400">${p.category.toUpperCase()}</div>
+            </div>
+            <div class="text-lg font-bold brand-accent">₹${p.price}</div>
+          </div>
+          <p class="text-sm text-gray-400 mt-2">${p.desc}</p>
+          <div class="mt-4 flex gap-2">
+            <button onclick="openProductModal('${p.id}')" class="flex-1 py-2 rounded border">View</button>
+            <button onclick="addToCartById('${p.id}')" class="py-2 px-3 rounded btn-gold">Add</button>
+            <button onclick="toggleWish('${p.id}')" class="py-2 px-3 rounded border">🤍</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // SEARCH + FILTER
+    function onSearch(){
+      applyFilters();
+    }
+    function setCategory(cat){
+      document.getElementById('filter').value = cat==='all'?'all':cat;
+      applyFilters();
+    }
+    function applyFilters(){
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const f = document.getElementById('filter').value;
+      const filtered = PRODUCTS.filter(p=>{
+        const matchQ = p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        const matchF = (f==='all') || p.category===f;
+        return matchQ && matchF;
+      });
+      renderProducts(filtered);
+    }
+
+    // PRODUCT MODAL
+    function openProductModal(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const modal = document.getElementById('productModal');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `
+        <div class="md:flex gap-6 items-center">
+          <img src="${p.img}" class="rounded-lg w-full md:w-1/2 h-64 object-cover" />
+          <div class="md:w-1/2">
+            <h3 class="text-2xl font-bold brand-accent">${p.name}</h3>
+            <p class="text-gray-300 mt-2">${p.desc}</p>
+            <p class="mt-3 text-lg font-bold">₹${p.price}</p>
+            <div class="mt-4 flex gap-2">
+              <button onclick="addToCartById('${p.id}')" class="btn-gold px-4 py-2 rounded">Add to cart</button>
+              <button onclick="toggleWish('${p.id}')" class="px-4 py-2 rounded border">Add to wishlist</button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.style.display='flex';
+    }
+    function closeProductModal(){document.getElementById('productModal').style.display='none'}
+
+    // CART LOGIC
+    function addToCartById(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const found = cart.find(i=>i.id===id);
+      if(found){found.qty += 1;} else {cart.push({id:p.id,name:p.name,price:p.price,qty:1})}
+      localStorage.setItem('cart_v1', JSON.stringify(cart));
+      updateCartCount();
+      renderCartItems();
+      alert(p.name + ' added to cart');
+    }
+
+    function updateCartCount(){
+      const count = cart.reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cart-count').innerText = count;
+      document.getElementById('cart-count').style.display = count? 'inline-block':'none';
+    }
+
+    function renderCartItems(){
+      const container = document.getElementById('cartItems');
+      container.innerHTML='';
+      let total = 0;
+      cart.forEach(item=>{
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className='flex justify-between items-center bg-gray-800 p-3 rounded';
+        div.innerHTML = `
+          <div>
+            <div class="font-semibold">${item.name}</div>
+            <div class="text-sm text-gray-400">₹${item.price} × ${item.qty}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty('${item.id}', -1)" class="px-2 py-1 rounded border">-</button>
+            <button onclick="changeQty('${item.id}', 1)" class="px-2 py-1 rounded border">+</button>
+            <button onclick="removeFromCart('${item.id}')" class="px-2 py-1 rounded border">Remove</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('cartTotal').innerText = '₹' + total;
+      localStorage.setItem('cart_v1', JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function changeQty(id, delta){
+      const it = cart.find(x=>x.id===id);
+      if(!it) return;
+      it.qty += delta;
+      if(it.qty<=0) cart = cart.filter(x=>x.id!==id);
+      renderCartItems();
+    }
+    function removeFromCart(id){ cart = cart.filter(x=>x.id!==id); renderCartItems(); }
+
+    function toggleCart(){
+      const el = document.getElementById('cartSidebar');
+      const open = !el.classList.contains('translate-x-full');
+      if(open){el.classList.add('translate-x-full')} else {el.classList.remove('translate-x-full'); renderCartItems();}
+    }
+
+    function openCheckout(){ document.getElementById('checkoutModal').style.display='flex'; }
+    function closeCheckout(){ document.getElementById('checkoutModal').style.display='none'; }
+    function completeCheckout(e){ e.preventDefault(); alert('Demo order placed. Thank you!'); cart=[]; localStorage.setItem('cart_v1',JSON.stringify(cart)); renderCartItems(); closeCheckout(); toggleCart(); }
+
+    // WISHLIST
+    function toggleWish(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(wishlist.some(w=>w.id===id)) wishlist = wishlist.filter(w=>w.id!==id); else wishlist.push({id:p.id,name:p.name,price:p.price});
+      localStorage.setItem('wish_v1', JSON.stringify(wishlist));
+      updateWishCount(); renderWishItems();
+    }
+    function updateWishCount(){ const c = wishlist.length; document.getElementById('wish-count').innerText = c; document.getElementById('wish-count').style.display = c? 'inline-block':'none'; }
+    function openWishlist(){ document.getElementById('wishSidebar').classList.remove('-translate-x-full'); renderWishItems(); }
+    function closeWishlist(){ document.getElementById('wishSidebar').classList.add('-translate-x-full'); }
+    function renderWishItems(){ const el = document.getElementById('wishItems'); el.innerHTML=''; wishlist.forEach(i=>{ const d = document.createElement('div'); d.className='flex justify-between items-center bg-gray-800 p-3 rounded mb-2'; d.innerHTML = `<div><div class="font-semibold">${i.name}</div><div class="text-sm text-gray-400">₹${i.price}</div></div><div class="flex gap-2"><button onclick="addToCartById('${i.id}')" class="px-3 py-1 rounded btn-gold">Add</button><button onclick="toggleWish('${i.id}')" class="px-3 py-1 rounded border">Remove</button></div>`; el.appendChild(d); }) }
+
+    // MOBILE MENU (simple)
+    function openMenuMobile(){ alert('Use navigation links or search. Mobile menu can be added if you want full mobile nav.'); }
+
+    function scrollToShop(){ document.getElementById('shop').scrollIntoView({behavior:'smooth'}); }
+    function openAbout(){ document.getElementById('about').scrollIntoView({behavior:'smooth'}); }
+
+    // initialize UI counts
+    renderCartItems(); renderWishItems();
+  </script>
+
+  <footer class="mt-12 pb-8">
+    <div class="max-w-6xl mx-auto px-4 text-center text-gray-500 text-sm">© Fragrance Atelier 2025 — Demo site. For production, integrate payments & backend.</div>
+  </footer>
+</body>
+</html>
